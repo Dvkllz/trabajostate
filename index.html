@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Garantía</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .dashboard {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            font-size: 18px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #ecf0f1;
+            margin-bottom: 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .log-panel {
+            margin-top: 30px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            height: 100px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <h1>Control de Taller</h1>
+    <div id="statusDisplay" class="status-indicator">
+        Estado Actual: RECEPCIÓN
+    </div>
+
+    <div class="controls">
+        <button id="btnDiagnosticar">Iniciar Diagnóstico</button>
+        <button id="btnReparar">Iniciar Reparación</button>
+        <button id="btnEntregar">Entregar Vehículo</button>
+    </div>
+
+    <div class="log-panel" id="logPanel">
+        <div class="log-entry">Vehículo ingresado al sistema.</div>
+    </div>
+</div>
+
+<script>
+    // Simulador de la Máquina de Estados en el Frontend
+    let estadoActual = 0; // 0: Recepción, 1: Diagnóstico, 2: Reparación, 3: Entregado
+
+    const statusDisplay = document.getElementById('statusDisplay');
+    const logPanel = document.getElementById('logPanel');
+
+    function agregarLog(mensaje, color) {
+        const nuevaEntrada = document.createElement('div');
+        nuevaEntrada.className = 'log-entry';
+        nuevaEntrada.style.color = color || '#2c3e50';
+        nuevaEntrada.textContent = mensaje;
+        logPanel.appendChild(nuevaEntrada);
+        logPanel.scrollTop = logPanel.scrollHeight;
+    }
+
+    function actualizarVista() {
+        if (estadoActual === 0) {
+            statusDisplay.textContent = "Estado Actual: RECEPCIÓN";
+            statusDisplay.style.backgroundColor = "#ecf0f1";
+            statusDisplay.style.color = "#2c3e50";
+        } else if (estadoActual === 1) {
+            statusDisplay.textContent = "Estado Actual: DIAGNÓSTICO";
+            statusDisplay.style.backgroundColor = "#f39c12";
+            statusDisplay.style.color = "#fff";
+        } else if (estadoActual === 2) {
+            statusDisplay.textContent = "Estado Actual: REPARACIÓN";
+            statusDisplay.style.backgroundColor = "#e67e22";
+            statusDisplay.style.color = "#fff";
+        } else if (estadoActual === 3) {
+            statusDisplay.textContent = "Estado Actual: ENTREGADO";
+            statusDisplay.style.backgroundColor = "#27ae60";
+            statusDisplay.style.color = "#fff";
+            document.getElementById('btnDiagnosticar').disabled = true;
+            document.getElementById('btnReparar').disabled = true;
+            document.getElementById('btnEntregar').disabled = true;
+        }
+    }
+
+    document.getElementById('btnDiagnosticar').addEventListener('click', function() {
+        if (estadoActual === 0) {
+            agregarLog("Iniciando el diagnóstico del vehículo. Identificando fallas...", "black");
+            estadoActual = 1;
+            actualizarVista();
+        } else {
+            agregarLog("Error: Acción no permitida en este estado.", "red");
+        }
+    });
+
+    document.getElementById('btnReparar').addEventListener('click', function() {
+        if (estadoActual === 1) {
+            agregarLog("Diagnóstico completado. Ingresando el vehículo al área de reparación...", "black");
+            estadoActual = 2;
+            actualizarVista();
+        } else {
+            agregarLog("Error: No se puede reparar sin diagnóstico previo o ya está reparado.", "red");
+        }
+    });
+
+    document.getElementById('btnEntregar').addEventListener('click', function() {
+        if (estadoActual === 2) {
+            agregarLog("Reparación finalizada. El vehículo está listo para entrega.", "green");
+            estadoActual = 3;
+            actualizarVista();
+        } else {
+            agregarLog("Error: El vehículo no está listo para ser entregado.", "red");
+        }
+    });
+</script>
+</body>
+</html>
